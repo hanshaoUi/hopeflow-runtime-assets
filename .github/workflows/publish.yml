@@ -1,0 +1,26 @@
+name: Publish Runtime Bundles
+on:
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download, Verify SHA-256 and Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -fL "https://dl.hoperp.com/hopeflow/python/3.12.13/b98844639fac6afdb19c21a18673128011b29d0e97b5fdf4ef14ef08b2c21269/python-env-darwin-arm64.tar.gz" -o python-env-darwin-arm64.tar.gz
+          curl -fL "https://dl.hoperp.com/hopeflow/python/3.12.13/9ba7a328af6fe739181d91f392f5309d1303c35984eaf4d5b0874fbbab20963f/python-env-darwin-x64.tar.gz" -o python-env-darwin-x64.tar.gz
+          curl -fL "https://dl.hoperp.com/hopeflow/python/3.12.13/3fec7f513b6a79681f66331717125593d05897a16dc58a2bdd6f476baa03a431/python-env-win32-x64.tar.gz?verify=20260907" -o python-env-win32-x64.tar.gz
+          sha256sum -c <<EOF
+          b98844639fac6afdb19c21a18673128011b29d0e97b5fdf4ef14ef08b2c21269  python-env-darwin-arm64.tar.gz
+          9ba7a328af6fe739181d91f392f5309d1303c35984eaf4d5b0874fbbab20963f  python-env-darwin-x64.tar.gz
+          3fec7f513b6a79681f66331717125593d05897a16dc58a2bdd6f476baa03a431  python-env-win32-x64.tar.gz
+          EOF
+          gh release upload python-3.12.13 --repo "$GITHUB_REPOSITORY" --clobber \
+            python-env-darwin-arm64.tar.gz \
+            python-env-darwin-x64.tar.gz \
+            python-env-win32-x64.tar.gz
